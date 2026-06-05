@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>U宝宝藏大逃亡 | Ubao Treasure Run™</title>
+<link rel="manifest" href="#" />
+<style>
+  :root {
+    --cyan: #00e5ff;
+    --cyan-dark: #00b8d4;
+    --gold: #ffd700;
+    --gold-dark: #e6ac00;
+    --bg-deep: #0a0e1a;
+    --bg-mid: #0f1628;
+    --bg-card: #141b30;
+    --bg-card2: #1a2240;
+    --text-primary: #f0f4ff;
+    --text-secondary: #8899bb;
+    --text-gold: #ffd700;
+    --text-cyan: #00e5ff;
+    --danger: #ff4b6e;
+    --success: #00e676;
+    --purple: #b44aff;
+    --orange: #ff8c00;
+    --border: rgba(0,229,255,0.15);
+    --glow-cyan: 0 0 20px rgba(0,229,255,0.4);
+    --glow-gold: 0 0 20px rgba(255,215,0,0.4);
+    --font: 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { width:100%; height:100%; overflow:hidden; background:var(--bg-deep); font-family:var(--font); color:var(--text-primary); user-select:none; }
+  
+  /* ===== SCREENS ===== */
+  .screen { position:absolute; top:0; left:0; width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; overflow-y:auto; overflow-x:hidden; transition:opacity 0.3s, transform 0.3s; }
+  .screen.hidden { opacity:0; pointer-events:none; transform:scale(0.96); }
+  
+  /* ===== PARTICLES ===== */
+  #particles { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; overflow:hidden; }
+  .particle { position:absolute; border-radius:50%; animation:float linear infinite; }
+  @keyframes float { 0%{transform:translateY(100vh) rotate(0deg); opacity:0} 10%{opacity:1} 90%{opacity:1} 100%{transform:translateY(-100px) rotate(720deg); opacity:0} }
+
+  /* ===== GRID BACKGROUND ===== */
+  #grid-bg { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; background-image: linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px); background-size: 40px 40px; }
+  
+  /* ===== CONTENT LAYER ===== */
+  .screen > * { position:relative; z-index:1; }
+  
+  /* ===== LOGO ===== */
+  .logo-wrap { text-align:center; padding-top:40px; padding-bottom:20px; }
+  .logo-icon { font-size:72px; filter:drop-shadow(0 0 20px var(--gold)); animation:pulse 2s ease-in-out infinite; display:block; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  .logo-title { font-size:26px; font-weight:800; background:linear-gradient(135deg, var(--gold), var(--cyan)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:2px; }
+  .logo-sub { font-size:13px; color:var(--text-secondary); margin-top:4px; letter-spacing:4px; text-transform:uppercase; }
+  .tagline { font-size:14px; color:var(--cyan); margin-top:10px; text-align:center; }
+
+  /* ===== BUTTONS ===== */
+  .btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:16px; border-radius:14px; border:none; cursor:pointer; font-size:17px; font-weight:700; font-family:var(--font); transition:transform 0.15s, box-shadow 0.15s; letter-spacing:1px; }
+  .btn:active { transform:scale(0.97); }
+  .btn-primary { background:linear-gradient(135deg, var(--gold), #ff9800); color:#0a0e1a; box-shadow:var(--glow-gold); }
+  .btn-secondary { background:linear-gradient(135deg, var(--cyan), #0091ea); color:#0a0e1a; box-shadow:var(--glow-cyan); }
+  .btn-danger { background:linear-gradient(135deg, var(--danger), #c2185b); color:#fff; box-shadow:0 0 20px rgba(255,75,110,0.4); }
+  .btn-ghost { background:transparent; color:var(--cyan); border:1px solid var(--border); font-size:14px; padding:12px; }
+  .btn-outline { background:rgba(255,215,0,0.08); color:var(--gold); border:1px solid rgba(255,215,0,0.3); font-size:14px; padding:12px; }
+  
+  /* ===== FORMS ===== */
+  .form-wrap { width:100%; max-width:380px; padding:0 24px; }
+  .input-group { margin-bottom:16px; }
+  .input-group label { font-size:12px; color:var(--text-secondary); display:block; margin-bottom:6px; letter-spacing:1px; text-transform:uppercase; }
+  .input-group input, .input-group select { width:100%; padding:14px 16px; background:var(--bg-card2); border:1px solid var(--border); border-radius:10px; color:var(--text-primary); font-size:16px; font-family:var(--font); outline:none; transition:border-color 0.2s; }
+  .input-group input:focus, .input-group select:focus { border-color:var(--cyan); box-shadow:0 0 0 2px rgba(0,229,255,0.1); }
+  .input-group select option { background:var(--bg-mid); }
+  
+  /* ===== CARDS ===== */
+  .card { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:20px; }
+  .card-gold { border-color:rgba(255,215,0,0.3); background:rgba(255,215,0,0.05); }
+  
+  /* ===== LANG SWITCH ===== */
+  .lang-toggle { position:fixed; top:16px; right:16px; z-index:100; display:flex; background:var(--bg-card); border:1px solid var(--border); border-radius:20px; overflow:hidden; }
+  .lang-btn { padding:6px 14px; font-size:12px; font-weight:700; cursor:pointer; transition:background 0.2s, color 0.2s; color:var(--text-secondary); border:none; background:transparent; font-family:var(--font); }
+  .lang-btn.active { background:var(--cyan); color:#0a0e1a; }
+
+  /* ===== GAME SCREEN ===== */
+  #screen-game { background:var(--bg-deep); justify-content:flex-start; padding-bottom:20px; }
+  
+  .game-header { width:100%; padding:16px 20px 10px; display:flex; justify-content:space-between; align-items:center; }
+  .score-display { text-align:center; }
+  .score-label { font-size:11px; color:var(--text-secondary); letter-spacing:2px; text-transform:uppercase; }
+  .score-value { font-size:30px; font-weight:800; color:var(--gold); text-shadow:0 0 15px rgba(255,215,0,0.6); }
+  
+  .step-info { text-align:center; }
+  .step-label { font-size:11px; color:var(--text-secondary); letter-spacing:2px; text-transform:uppercase; }
+  .step-value { font-size:22px; font-weight:800; color:var(--cyan); }
+  
+  .multiplier-info { text-align:right; }
+  .mult-label { font-size:11px; color:var(--text-secondary); letter-spacing:2px; }
+  .mult-value { font-size:22px; font-weight:800; color:var(--purple); }
+
+  /* ===== PROGRESS TRACK ===== */
+  .track-container { width:100%; padding:0 20px; margin:10px 0; }
+  .track { width:100%; height:12px; background:var(--bg-card2); border-radius:6px; overflow:hidden; border:1px solid var(--border); }
+  .track-fill { height:100%; background:linear-gradient(90deg, var(--cyan), var(--gold)); border-radius:6px; transition:width 0.4s cubic-bezier(0.4,0,0.2,1); }
+  .track-steps { display:flex; justify-content:space-between; margin-top:6px; }
+  .track-step { font-size:10px; color:var(--text-secondary); }
+  .track-step.done { color:var(--gold); font-weight:700; }
+  .track-step.current { color:var(--cyan); font-weight:700; }
+
+  /* ===== ARENA ===== */
+  .arena { width:100%; flex:1; min-height:280px; position:relative; overflow:hidden; margin:10px 0; background:linear-gradient(180deg, #0a1a2e 0%, #0d1530 50%, #0a0e1a 100%); border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  
+  /* UBAO CHARACTER */
+  .ubao { position:absolute; bottom:60px; left:50%; transform:translateX(-50%); font-size:56px; transition:bottom 0.3s, left 0.3s; filter:drop-shadow(0 4px 12px rgba(0,229,255,0.6)); animation:idle 2s ease-in-out infinite; z-index:10; }
+  @keyframes idle { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(-6px)} }
+  .ubao.running { animation:run 0.4s steps(2) infinite; }
+  @keyframes run { 0%{transform:translateX(-50%) scaleX(1)} 50%{transform:translateX(-50%) scaleX(-1)} }
+  .ubao.winning { animation:win 0.6s ease-in-out infinite; }
+  @keyframes win { 0%,100%{transform:translateX(-50%) rotate(-10deg) scale(1.1)} 50%{transform:translateX(-50%) rotate(10deg) scale(1.2)} }
+  .ubao.dying { animation:die 0.5s ease-in; }
+  @keyframes die { 0%{transform:translateX(-50%) rotate(0) scale(1)} 50%{transform:translateX(-50%) rotate(-30deg) scale(1.3)} 100%{transform:translateX(-50%) rotate(90deg) scale(0.5); opacity:0} }
+
+  /* GROUND */
+  .ground { position:absolute; bottom:0; width:100%; height:60px; background:linear-gradient(180deg, #1a2a40 0%, #0f1e35 100%); border-top:2px solid rgba(0,229,255,0.2); }
+  .ground-dots { position:absolute; top:0; width:100%; height:2px; background:repeating-linear-gradient(90deg, var(--cyan) 0, var(--cyan) 4px, transparent 4px, transparent 20px); opacity:0.4; }
+
+  /* OBSTACLES */
+  .obstacle { position:absolute; font-size:40px; animation:obstMove 1.8s linear; z-index:5; }
+  @keyframes obstMove { 0%{right:-80px; opacity:1} 100%{right:110%; opacity:1} }
+  .obstacle.fast { animation-duration:1.1s; }
+  .obstacle.slow { animation-duration:2.5s; }
+
+  /* COLLECTIBLES */
+  .collectible { position:absolute; font-size:36px; animation:collectFloat 1.2s ease-in-out; z-index:6; }
+  @keyframes collectFloat { 0%{transform:scale(0) rotate(-20deg); opacity:0} 30%{transform:scale(1.3) rotate(10deg); opacity:1} 70%{transform:scale(1) rotate(0deg); opacity:1} 100%{transform:scale(0) translateY(-40px); opacity:0} }
+
+  /* EFFECTS */
+  .fx-text { position:absolute; font-size:22px; font-weight:800; animation:fxPop 1s ease-out forwards; pointer-events:none; z-index:20; }
+  @keyframes fxPop { 0%{transform:translateY(0) scale(0.5); opacity:1} 100%{transform:translateY(-60px) scale(1.2); opacity:0} }
+  .shield-fx { position:absolute; bottom:40px; left:50%; transform:translateX(-50%); font-size:80px; animation:shieldPulse 0.6s ease-in-out 3; z-index:15; pointer-events:none; }
+  @keyframes shieldPulse { 0%,100%{opacity:0.5; transform:translateX(-50%) scale(1)} 50%{opacity:1; transform:translateX(-50%) scale(1.2)} }
+
+  /* DANGER METER */
+  .danger-wrap { position:absolute; top:10px; right:10px; width:60px; text-align:center; }
+  .danger-label { font-size:9px; color:var(--danger); letter-spacing:1px; text-transform:uppercase; }
+  .danger-bar { width:100%; height:8px; background:var(--bg-card2); border-radius:4px; overflow:hidden; border:1px solid rgba(255,75,110,0.3); margin-top:3px; }
+  .danger-fill { height:100%; background:linear-gradient(90deg, #ff9800, var(--danger)); border-radius:4px; transition:width 0.4s; }
+
+  /* POWERUP BADGE */
+  .powerup-badge { position:absolute; top:10px; left:10px; background:rgba(0,229,255,0.15); border:1px solid rgba(0,229,255,0.3); border-radius:8px; padding:4px 8px; font-size:11px; color:var(--cyan); display:none; }
+
+  /* ===== DECISION PANEL ===== */
+  .decision-panel { width:100%; padding:0 20px 10px; }
+  .decision-timer { text-align:center; margin-bottom:12px; }
+  .timer-bar-bg { width:100%; height:6px; background:var(--bg-card2); border-radius:3px; overflow:hidden; }
+  .timer-bar { height:100%; background:linear-gradient(90deg, var(--success), var(--gold), var(--danger)); border-radius:3px; transition:width 0.1s linear; }
+  .decision-buttons { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .btn-cashout { background:linear-gradient(135deg, var(--success), #00c853); color:#0a0e1a; }
+  .btn-continue { background:linear-gradient(135deg, #ff6d00, var(--danger)); color:#fff; }
+  .decision-reward { text-align:center; margin-bottom:10px; font-size:13px; color:var(--text-secondary); }
+  .decision-reward span { color:var(--gold); font-weight:800; font-size:16px; }
+
+  /* LUCKY REWARD POPUP */
+  .lucky-popup { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%) scale(0); z-index:200; background:linear-gradient(135deg, var(--bg-card), var(--bg-card2)); border:2px solid var(--gold); border-radius:20px; padding:30px; text-align:center; min-width:260px; box-shadow:var(--glow-gold), 0 20px 60px rgba(0,0,0,0.8); transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+  .lucky-popup.show { transform:translate(-50%,-50%) scale(1); }
+  .lucky-emoji { font-size:64px; display:block; margin-bottom:12px; }
+  .lucky-title { font-size:18px; font-weight:800; color:var(--gold); margin-bottom:6px; }
+  .lucky-sub { font-size:13px; color:var(--text-secondary); }
+
+  /* ===== RESULT SCREEN ===== */
+  #screen-result { padding:20px; }
+  .result-header { text-align:center; padding:20px 0; }
+  .result-emoji { font-size:72px; display:block; animation:resultPop 0.5s cubic-bezier(0.34,1.56,0.64,1) both; }
+  @keyframes resultPop { 0%{transform:scale(0)} 100%{transform:scale(1)} }
+  .result-title { font-size:24px; font-weight:800; margin-top:12px; }
+  .result-score { font-size:48px; font-weight:900; color:var(--gold); text-shadow:var(--glow-gold); margin:8px 0; }
+  .result-step { font-size:16px; color:var(--text-secondary); }
+  .result-step span { color:var(--cyan); font-weight:700; }
+  
+  .result-stats { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:20px 0; }
+  .stat-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:16px; text-align:center; }
+  .stat-val { font-size:24px; font-weight:800; color:var(--cyan); }
+  .stat-lbl { font-size:11px; color:var(--text-secondary); margin-top:4px; letter-spacing:1px; text-transform:uppercase; }
+  
+  .beat-bar { background:var(--bg-card); border-radius:12px; padding:16px; margin:12px 0; }
+  .beat-label { font-size:13px; color:var(--text-secondary); margin-bottom:8px; }
+  .beat-progress { width:100%; height:10px; background:var(--bg-card2); border-radius:5px; overflow:hidden; }
+  .beat-fill { height:100%; background:linear-gradient(90deg, var(--cyan), var(--gold)); border-radius:5px; }
+  .beat-pct { font-size:20px; font-weight:800; color:var(--gold); margin-top:8px; }
+  
+  /* SHARE CARD */
+  .share-card { background:linear-gradient(135deg, #0d1a2e, #0f1c35); border:1px solid rgba(255,215,0,0.3); border-radius:16px; padding:20px; margin:16px 0; text-align:center; }
+  .share-card-title { font-size:14px; color:var(--text-secondary); margin-bottom:8px; }
+  .share-msg { font-size:16px; font-weight:700; color:var(--text-primary); line-height:1.5; }
+  .share-hashtag { font-size:12px; color:var(--cyan); margin-top:8px; }
+  .share-buttons { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:16px; }
+  .share-btn { background:var(--bg-card2); border:1px solid var(--border); border-radius:10px; padding:10px 6px; text-align:center; cursor:pointer; font-size:11px; color:var(--text-secondary); transition:background 0.2s; }
+  .share-btn:active { background:var(--bg-card); }
+  .share-btn .s-icon { font-size:22px; display:block; margin-bottom:4px; }
+  
+  /* ===== LEADERBOARD ===== */
+  #screen-leaderboard { padding:20px; }
+  .lb-header { text-align:center; margin-bottom:20px; }
+  .lb-title { font-size:22px; font-weight:800; color:var(--gold); }
+  .lb-tabs { display:flex; background:var(--bg-card); border-radius:10px; padding:4px; gap:4px; margin-bottom:20px; }
+  .lb-tab { flex:1; padding:8px; text-align:center; border-radius:8px; font-size:13px; cursor:pointer; color:var(--text-secondary); transition:background 0.2s, color 0.2s; }
+  .lb-tab.active { background:var(--cyan); color:#0a0e1a; font-weight:700; }
+  .lb-list { display:flex; flex-direction:column; gap:10px; }
+  .lb-item { display:flex; align-items:center; gap:14px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:14px; }
+  .lb-item.top1 { border-color:var(--gold); background:rgba(255,215,0,0.06); }
+  .lb-item.top2 { border-color:#c0c0c0; }
+  .lb-item.top3 { border-color:#cd7f32; }
+  .lb-rank { font-size:20px; font-weight:900; min-width:32px; text-align:center; }
+  .lb-rank.r1 { color:var(--gold); }
+  .lb-rank.r2 { color:#c0c0c0; }
+  .lb-rank.r3 { color:#cd7f32; }
+  .lb-name { flex:1; font-size:15px; font-weight:600; }
+  .lb-state { font-size:11px; color:var(--text-secondary); }
+  .lb-score { font-size:18px; font-weight:800; color:var(--cyan); }
+  .lb-you { font-size:10px; color:var(--gold); font-weight:700; }
+  
+  /* ===== JACKPOT BANNER ===== */
+  .jackpot-banner { width:100%; background:linear-gradient(90deg, rgba(255,215,0,0.1), rgba(255,140,0,0.15), rgba(255,215,0,0.1)); border:1px solid rgba(255,215,0,0.3); border-radius:12px; padding:14px; margin:10px 0; text-align:center; animation:jackpotPulse 2s ease-in-out infinite; }
+  @keyframes jackpotPulse { 0%,100%{box-shadow:0 0 10px rgba(255,215,0,0.2)} 50%{box-shadow:0 0 25px rgba(255,215,0,0.5)} }
+  .jackpot-label { font-size:11px; color:var(--text-secondary); letter-spacing:3px; text-transform:uppercase; }
+  .jackpot-amount { font-size:28px; font-weight:900; color:var(--gold); }
+  .jackpot-sub { font-size:11px; color:var(--text-secondary); }
+
+  /* ===== HOME SCREEN ===== */
+  #screen-home { padding:10px 20px 30px; }
+  .home-welcome { font-size:16px; color:var(--text-secondary); margin-bottom:4px; }
+  .home-name { font-size:24px; font-weight:800; color:var(--text-primary); margin-bottom:20px; }
+  .streak-bar { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:16px; }
+  .streak-title { font-size:12px; color:var(--text-secondary); text-transform:uppercase; letter-spacing:2px; margin-bottom:10px; }
+  .streak-days { display:flex; gap:8px; }
+  .streak-day { flex:1; text-align:center; background:var(--bg-card2); border-radius:8px; padding:8px 4px; }
+  .streak-day.active { background:linear-gradient(135deg, var(--gold), #ff9800); }
+  .streak-day.active .sd-label { color:#0a0e1a; }
+  .sd-icon { font-size:18px; }
+  .sd-label { font-size:10px; color:var(--text-secondary); margin-top:3px; }
+  
+  .home-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 0; }
+  .home-card { background:var(--bg-card); border:1px solid var(--border); border-radius:14px; padding:16px; cursor:pointer; transition:transform 0.2s, border-color 0.2s; }
+  .home-card:active { transform:scale(0.97); }
+  .home-card:hover { border-color:var(--cyan); }
+  .hc-icon { font-size:32px; margin-bottom:8px; }
+  .hc-title { font-size:13px; font-weight:700; color:var(--text-primary); }
+  .hc-sub { font-size:11px; color:var(--text-secondary); margin-top:3px; }
+  
+  .referral-card { background:linear-gradient(135deg, rgba(0,229,255,0.08), rgba(0,229,255,0.02)); border:1px solid rgba(0,229,255,0.25); border-radius:14px; padding:16px; }
+  .ref-code { font-size:24px; font-weight:900; color:var(--cyan); letter-spacing:4px; text-align:center; margin:8px 0; background:var(--bg-card2); padding:10px; border-radius:8px; cursor:pointer; }
+  .ref-sub { font-size:12px; color:var(--text-secondary); text-align:center; }
+  
+  /* ===== PROFILE / SKINS ===== */
+  #screen-profile { padding:20px; }
+  .profile-avatar { width:80px; height:80px; border-radius:50%; border:3px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:40px; margin:0 auto 12px; background:var(--bg-card2); box-shadow:var(--glow-gold); }
+  .skins-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px; }
+  .skin-item { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:14px; text-align:center; cursor:pointer; transition:all 0.2s; }
+  .skin-item.active { border-color:var(--gold); background:rgba(255,215,0,0.08); box-shadow:var(--glow-gold); }
+  .skin-item.locked { opacity:0.5; }
+  .skin-emoji { font-size:36px; }
+  .skin-name { font-size:11px; color:var(--text-secondary); margin-top:6px; }
+  .skin-item.active .skin-name { color:var(--gold); font-weight:700; }
+  
+  /* ===== ADMIN SCREEN ===== */
+  #screen-admin { padding:20px; overflow-y:auto; }
+  .admin-header { text-align:center; margin-bottom:24px; }
+  .admin-title { font-size:22px; font-weight:800; color:var(--gold); }
+  .admin-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:24px; }
+  .admin-stat { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:16px; text-align:center; }
+  .admin-stat-val { font-size:26px; font-weight:800; color:var(--cyan); }
+  .admin-stat-lbl { font-size:11px; color:var(--text-secondary); margin-top:4px; text-transform:uppercase; letter-spacing:1px; }
+  .admin-table { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; overflow:hidden; margin-bottom:20px; }
+  .admin-table-header { display:grid; grid-template-columns:2fr 1fr 1fr; background:var(--bg-card2); padding:10px 14px; font-size:11px; color:var(--text-secondary); text-transform:uppercase; letter-spacing:1px; }
+  .admin-table-row { display:grid; grid-template-columns:2fr 1fr 1fr; padding:10px 14px; border-top:1px solid var(--border); font-size:13px; }
+  .admin-table-row:nth-child(even) { background:rgba(255,255,255,0.01); }
+
+  /* ===== TOAST ===== */
+  .toast { position:fixed; top:80px; left:50%; transform:translateX(-50%) translateY(-20px); background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:10px 20px; font-size:14px; color:var(--text-primary); z-index:1000; opacity:0; transition:opacity 0.3s, transform 0.3s; pointer-events:none; white-space:nowrap; max-width:90vw; text-align:center; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast.success { border-color:var(--success); color:var(--success); }
+  .toast.danger { border-color:var(--danger); color:var(--danger); }
+  .toast.gold { border-color:var(--gold); color:var(--gold); }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav { position:fixed; bottom:0; left:0; width:100%; background:var(--bg-card); border-top:1px solid var(--border); display:flex; z-index:50; padding-bottom:env(safe-area-inset-bottom, 0); }
+  .nav-btn { flex:1; padding:12px 4px 8px; text-align:center; cursor:pointer; transition:color 0.2s; color:var(--text-secondary); border:none; background:transparent; font-family:var(--font); }
+  .nav-btn.active { color:var(--gold); }
+  .nav-icon { font-size:22px; display:block; }
+  .nav-label { font-size:10px; margin-top:2px; display:block; }
+  
+  /* ===== OVERLAY ===== */
+  .overlay { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:150; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.3s; }
+  .overlay.show { opacity:1; pointer-events:all; }
+
+  /* ===== POWER UP DISPLAY ===== */
+  .powerups-row { display:flex; gap:8px; padding:0 20px 10px; }
+  .pu-item { background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:6px 10px; font-size:12px; color:var(--text-secondary); display:flex; align-items:center; gap:4px; }
+  .pu-item.active { border-color:var(--cyan); color:var(--cyan); }
+  .pu-icon { font-size:16px; }
+
+  /* ===== COUNTDOWN ===== */
+  .countdown-overlay { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:300; display:flex; align-items:center; justify-content:center; flex-direction:column; }
+  .countdown-num { font-size:120px; font-weight:900; color:var(--gold); text-shadow:var(--glow-gold); animation:countAnim 1s ease-out; }
+  @keyframes countAnim { 0%{transform:scale(2); opacity:0} 100%{transform:scale(1); opacity:1} }
+  .countdown-text { font-size:18px; color:var(--cyan); letter-spacing:4px; margin-top:16px; }
+
+  /* ===== TEAM BATTLE ===== */
+  #screen-team { padding:20px; }
+  .team-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 0; }
+  .team-card { background:var(--bg-card); border:2px solid var(--border); border-radius:14px; padding:20px; text-align:center; cursor:pointer; transition:all 0.2s; }
+  .team-card.selected { box-shadow:0 0 20px currentColor; transform:scale(1.03); }
+  .team-dragon { --tc:#ff6d00; border-color:#ff6d00; }
+  .team-tiger { --tc:#ff4b6e; border-color:#ff4b6e; }
+  .team-phoenix { --tc:#ffd700; border-color:#ffd700; }
+  .team-shark { --tc:#00e5ff; border-color:#00e5ff; }
+  .team-card.selected { border-color:var(--tc); }
+  .team-emoji { font-size:48px; }
+  .team-name { font-size:16px; font-weight:800; margin-top:8px; }
+  .team-score { font-size:13px; color:var(--text-secondary); margin-top:4px; }
+
+  /* Hide scrollbar but allow scroll */
+  .screen::-webkit-scrollbar { display:none; }
+  
+  /* ===== PAGE INDICATOR ===== */
+  .page-header { width:100%; padding:16px 20px 10px; display:flex; align-items:center; gap:12px; }
+  .page-back { font-size:24px; cursor:pointer; color:var(--text-secondary); }
+  .page-title { font-size:18px; font-weight:800; color:var(--text-primary); }
+  
+  /* ===== LOADING SCREEN ===== */
+  #screen-loading { background:var(--bg-deep); justify-content:center; align-items:center; }
+  .loading-bar-bg { width:240px; height:6px; background:var(--bg-card2); border-radius:3px; overflow:hidden; margin-top:20px; }
+  .loading-bar { height:100%; background:linear-gradient(90deg, var(--cyan), var(--gold)); border-radius:3px; width:0%; transition:width 0.1s linear; }
+  .loading-text { font-size:13px; color:var(--text-secondary); margin-top:12px; letter-spacing:2px; }
+
+  /* SAFE AREA */
+  .game-screens-wrapper { padding-bottom:70px; }
+  
+  @media (min-height:700px) { .arena { min-height:340px; } }
+  @media (min-height:800px) { .arena { min-height:400px; } }
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND ELEMENTS -->
+<div id="grid-bg"></div>
+<div id="particles"></div>
+
+<!-- LANGUAGE TOGGLE -->
+<div class="lang-toggle">
+  <button class="lang-btn active" onclick="setLang('zh')" id="lbtn-zh">中文</button>
+  <button class="lang-btn" onclick="setLang('en')" id="lbtn-en">EN</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- LUCKY POPUP -->
+<div class="lucky-popup" id="luckyPopup">
+  <span class="lucky-emoji" id="luckyEmoji">🎁</span>
+  <div class="lucky-title" id="luckyTitle">Lucky Reward!</div>
+  <div class="lucky-sub" id="luckySub">+5000 bonus points!</div>
+</div>
+
+<!-- COUNTDOWN OVERLAY -->
+<div class="countdown-overlay hidden" id="countdownOverlay">
+  <div class="countdown-num" id="countdownNum">3</div>
+  <div class="countdown-text" id="countdownText">GET READY!</div>
+</div>
+
+<!-- ======================================
+     SCREEN: LOADING
+======================================= -->
+<div class="screen" id="screen-loading">
+  <div style="text-align:center">
+    <div class="logo-icon">🏃</div>
+    <div class="logo-title">U宝宝藏大逃亡</div>
+    <div class="logo-sub">Ubao Treasure Run™</div>
+    <div class="loading-bar-bg"><div class="loading-bar" id="loadingBar"></div></div>
+    <div class="loading-text" id="loadingText">Loading...</div>
+  </div>
+</div>
+
+<!-- ======================================
+     SCREEN: LOGIN
+======================================= -->
+<div class="screen hidden" id="screen-login" style="padding-bottom:40px; padding-top:0;">
+  <div class="logo-wrap" style="padding-bottom:10px;">
+    <div class="logo-icon">🏃</div>
+    <div class="logo-title">U宝宝藏大逃亡</div>
+    <div class="logo-sub">Ubao Treasure Run™</div>
+    <div class="tagline" id="tagline">"Cash Out Now or Risk It All?"</div>
+  </div>
+  
+  <div class="form-wrap">
+    <div class="input-group">
+      <label id="lbl-name">Name / 姓名</label>
+      <input type="text" id="inp-name" placeholder="Your name" maxlength="30">
+    </div>
+    <div class="input-group">
+      <label id="lbl-phone">Phone / 手机号</label>
+      <input type="tel" id="inp-phone" placeholder="+60 12 345 6789">
+    </div>
+    <div class="input-group">
+      <label id="lbl-state">State / 州属</label>
+      <select id="inp-state">
+        <option value="">-- Select State --</option>
+        <option>Kuala Lumpur</option>
+        <option>Selangor</option>
+        <option>Johor</option>
+        <option>Penang</option>
+        <option>Sabah</option>
+        <option>Sarawak</option>
+        <option>Perak</option>
+        <option>Negeri Sembilan</option>
+        <option>Melaka</option>
+        <option>Pahang</option>
+        <option>Kedah</option>
+        <option>Kelantan</option>
+        <option>Terengganu</option>
+        <option>Perlis</option>
+        <option>Putrajaya</option>
+        <option>Labuan</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <label id="lbl-company">Company (Optional) / 公司（选填）</label>
+      <input type="text" id="inp-company" placeholder="Company name">
+    </div>
+    
+    <div style="margin-top:8px; margin-bottom:16px;">
+      <div style="font-size:12px; color:var(--text-secondary); text-align:center;" id="ref-input-label">Have a referral code? / 有推荐码？</div>
+      <input type="text" id="inp-ref" placeholder="Referral code (optional)" style="width:100%; margin-top:6px; padding:12px 16px; background:var(--bg-card2); border:1px solid var(--border); border-radius:10px; color:var(--text-primary); font-size:15px; font-family:var(--font); outline:none;">
+    </div>
+
+    <button class="btn btn-primary" onclick="doLogin()" id="btn-start">
+      🚀 Start Game / 开始游戏
+    </button>
+    <div style="height:12px;"></div>
+    <button class="btn btn-ghost" onclick="showAdmin()" id="btn-admin" style="font-size:12px; opacity:0.5;">
+      Admin Panel
+    </button>
+  </div>
+</div>
+
+<!-- ======================================
+     SCREEN: HOME
+======================================= -->
+<div class="screen hidden game-screens-wrapper" id="screen-home">
+  <div style="width:100%; padding:0 20px; margin-top:60px;">
+    <div class="home-welcome" id="hw-welcome">Welcome back,</div>
+    <div class="home-name" id="hw-name">Player</div>
+  </div>
+  
+  <div style="width:100%; padding:0 20px;">
+    <div class="jackpot-banner">
+      <div class="jackpot-label" id="jl-label">Today's Community Jackpot</div>
+      <div class="jackpot-amount" id="jackpot-amount">RM 8,888</div>
+      <div class="jackpot-sub" id="jl-sub">Top players enter lucky draw!</div>
+    </div>
+  </div>
+  
+  <div style="width:100%; padding:0 20px;">
+    <div class="streak-bar">
+      <div class="streak-title" id="sl-streak">🔥 Daily Streak</div>
+      <div class="streak-days" id="streak-days"></div>
+    </div>
+  </div>
+  
+  <div style="width:100%; padding:0 20px;">
+    <button class="btn btn-primary" onclick="startGameFlow()" style="font-size:20px; padding:20px;">
+      🏃 <span id="btn-play-text">Play Now! 立即游戏</span>
+    </button>
+  </div>
+  
+  <div class="home-grid" style="padding:0 20px; width:100%;">
+    <div class="home-card" onclick="showScreen('screen-leaderboard')">
+      <div class="hc-icon">🏆</div>
+      <div class="hc-title" id="hc-lb">Leaderboard</div>
+      <div class="hc-sub" id="hc-lb-sub">Top players</div>
+    </div>
+    <div class="home-card" onclick="showScreen('screen-team')">
+      <div class="hc-icon">⚔️</div>
+      <div class="hc-title" id="hc-team">Team Battle</div>
+      <div class="hc-sub" id="hc-team-sub">Join a team</div>
+    </div>
+    <div class="home-card" onclick="showScreen('screen-profile')">
+      <div class="hc-icon">👤</div>
+      <div class="hc-title" id="hc-profile">Profile & Skins</div>
+      <div class="hc-sub" id="hc-profile-sub">Customize</div>
+    </div>
+    <div class="home-card" onclick="showReferral()">
+      <div class="hc-icon">🎁</div>
+      <div class="hc-title" id="hc-ref">Invite Friends</div>
+      <div class="hc-sub" id="hc-ref-sub" id="ref-count-home">Win rewards</div>
+    </div>
+  </div>
+  
+  <div style="width:100%; padding:0 20px 20px;">
+    <div class="referral-card">
+      <div style="font-size:12px; color:var(--text-secondary); text-align:center;" id="ref-code-label">Your Referral Code</div>
+      <div class="ref-code" id="ref-code-display" onclick="copyRefCode()">--</div>
+      <div class="ref-sub" id="ref-sub-text">Tap to copy • Share & earn rewards</div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================
+     SCREEN: GAME
+======================================= -->
+<div class="screen hidden" id="screen-game">
+  <div class="game-header">
+    <div class="score-display">
+      <div class="score-label" id="gl-score">SCORE</div>
+      <div class="score-value" id="score-display">0</div>
+    </div>
+    <div class="step-info">
+      <div class="step-label" id="gl-step">STEP</div>
+      <div class="step-value" id="step-display">0/10</div>
+    </div>
+    <div class="multiplier-info">
+      <div class="mult-label" id="gl-mult">MULT</div>
+      <div class="mult-value" id="mult-display">x1</div>
+    </div>
+  </div>
+  
+  <div class="track-container">
+    <div class="track">
+      <div class="track-fill" id="track-fill" style="width:0%"></div>
+    </div>
+    <div class="track-steps" id="track-steps"></div>
+  </div>
+  
+  <div class="powerups-row" id="powerups-row">
+    <div class="pu-item" id="pu-shield"><span class="pu-icon">🛡️</span> Shield</div>
+    <div class="pu-item" id="pu-slow"><span class="pu-icon">⏱️</span> Slow</div>
+    <div class="pu-item" id="pu-double"><span class="pu-icon">💎</span> 2x</div>
+    <div class="pu-item active" id="pu-chances"><span class="pu-icon">💫</span> <span id="pu-chances-val">1</span> chance</div>
+  </div>
+
+  <div class="arena" id="game-arena">
+    <div class="ubao" id="ubao-char">🏃</div>
+    <div class="ground">
+      <div class="ground-dots"></div>
+    </div>
+    <div class="danger-wrap">
+      <div class="danger-label" id="gl-danger">DANGER</div>
+      <div class="danger-bar"><div class="danger-fill" id="danger-fill" style="width:10%"></div></div>
+    </div>
+    <div class="powerup-badge" id="powerup-badge">🛡️ Shield Active!</div>
+  </div>
+  
+  <div class="decision-panel" id="decision-panel">
+    <div class="decision-reward" id="decision-reward-text">
+      <span id="gl-cashout-prompt">Cash out now for</span> <span id="cashout-amount">0</span> pts
+    </div>
+    <div class="decision-timer">
+      <div class="timer-bar-bg">
+        <div class="timer-bar" id="timer-bar" style="width:100%"></div>
+      </div>
+    </div>
+    <div class="decision-buttons">
+      <button class="btn btn-cashout" onclick="doCashOut()" id="btn-cashout-game">
+        ✅ <span id="gl-cashout">Cash Out!</span>
+      </button>
+      <button class="btn btn-continue" onclick="doContinue()" id="btn-continue-game">
+        🔥 <span id="gl-continue">Continue!</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================
+     SCREEN: RESULT
+======================================= -->
+<div class="screen hidden" id="screen-result" style="padding-bottom:30px;">
+  <div class="result-header" style="width:100%;">
+    <span class="result-emoji" id="result-emoji">🏆</span>
+    <div class="result-title" id="result-title">YOU CASHED OUT!</div>
+    <div class="result-score" id="result-score">0</div>
+    <div class="result-step" id="result-step">Reached Step <span>0</span></div>
+  </div>
+  
+  <div class="result-stats" style="width:100%; padding:0 20px;">
+    <div class="stat-card">
+      <div class="stat-val" id="stat-rank-nat">-</div>
+      <div class="stat-lbl" id="sl-nat">National Rank</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="stat-rank-state">-</div>
+      <div class="stat-lbl" id="sl-state">State Rank</div>
+    </div>
+  </div>
+  
+  <div style="width:100%; padding:0 20px;">
+    <div class="beat-bar">
+      <div class="beat-label" id="bl-beat">You beat</div>
+      <div class="beat-progress"><div class="beat-fill" id="beat-fill" style="width:0%"></div></div>
+      <div class="beat-pct" id="beat-pct">0%</div>
+      <div style="font-size:12px; color:var(--text-secondary);" id="bl-players">of all players</div>
+    </div>
+  </div>
+  
+  <div style="width:100%; padding:0 20px;">
+    <div class="share-card">
+      <div class="share-card-title" id="sc-title">Share your result</div>
+      <div class="share-msg" id="share-message">🏆 I cashed out with 0 points!</div>
+      <div class="share-hashtag">#UbaoTreasureRun #U宝宝藏大逃亡</div>
+      <div class="share-buttons">
+        <div class="share-btn" onclick="shareResult('whatsapp')">
+          <span class="s-icon">💬</span>WhatsApp
+        </div>
+        <div class="share-btn" onclick="shareResult('telegram')">
+          <span class="s-icon">📱</span>Telegram
+        </div>
+        <div class="share-btn" onclick="shareResult('facebook')">
+          <span class="s-icon">📘</span>Facebook
+        </div>
+        <div class="share-btn" onclick="shareResult('instagram')">
+          <span class="s-icon">📸</span>Instagram
+        </div>
+        <div class="share-btn" onclick="shareResult('tiktok')">
+          <span class="s-icon">🎵</span>TikTok
+        </div>
+        <div class="share-btn" onclick="shareResult('copy')">
+          <span class="s-icon">🔗</span>Copy Link
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div style="width:100%; padding:0 20px 20px; display:flex; gap:12px; flex-direction:column;">
+    <button class="btn btn-primary" onclick="startGameFlow()" id="btn-play-again">
+      🔄 <span id="gl-play-again">Play Again!</span>
+    </button>
+    <button class="btn btn-ghost" onclick="showScreen('screen-home')">
+      🏠 <span id="gl-go-home">Home</span>
+    </button>
+  </div>
+</div>
+
+<!-- ======================================
+     SCREEN: LEADERBOARD
+======================================= -->
+<div class="screen hidden game-screens-wrapper" id="screen-leaderboard">
+  <div class="page-header">
+    <span class="page-back" onclick="showScreen('screen-home')">‹</span>
+    <span class="page-title" id="lb-page-title">🏆 Leaderboard</span>
+  </div>
+  
+  <div style="width:100%; padding:0 20px;">
+    <div class="lb-tabs" id="lb-tabs">
+      <div class="lb-tab active" onclick="switchLbTab('national', this)" id="lbt-nat">National</div>
+      <div class="lb-tab" onclick="switchLbTab('state', this)" id="lbt-state">By State</div>
+      <div class="lb-tab" onclick="switchLbTab('team', this)" id="lbt-team">Teams</div>
+    </div>
+    <div class="lb-list" id="lb-list"></div>
+  </div>
+</div>
+
+<!-- ======================================
+     SCREEN: TEAM BATTLE
+======================================= -->
+<div class="screen hidden game-screens-wrapper" id="screen-team">
+  <div class="page-header">
+    <span class="page-back" onclick="showScreen('screen-home')">‹</span>
+    <span class="page-title" id="tb-title">⚔️ Team Battle</span>
+  </div>
+  <div style="width:100%; padding:0 20px; font-size:13px; color:var(--text-secondary); margin-bottom:16px;" id="tb-sub">
+    Join a team and compete! Your scores count toward the team total.
+  </div>
+  <div class="team-grid" style="padding:0 20px; width:100%;">
+    <div class="team-card team-dragon" id="team-dragon" onclick="joinTeam('dragon',this)">
+      <div class="team-emoji">🐉</div>
+      <div class="team-name" style="color:#ff6d00;" id="tn-dragon">Dragon</div>
+      <div class="team-score" id="ts-dragon">Score: 0</div>
+    </div>
+    <div class="team-card team-tiger" id="team-tiger" onclick="joinTeam('tiger',this)">
+      <div class="team-emoji">🐯</div>
+      <div class="team-name" style="color:#ff4b6e;" id="tn-tiger">Tiger</div>
+      <div class="team-score" id="ts-tiger">Score: 0</div>
+    </div>
+    <div class="team-card team-phoenix" id="team-phoenix" onclick="joinTeam('phoenix',this)">
+      <div class="team-emoji">🦅</div>
+      <div class="team-name" style="color:#ffd700;" id="tn-phoenix">Phoenix</div>
+      <div class="team-score" id="ts-phoenix">Score: 0</div>
+    </div>
+    <div class="team-card team-shark" id="team-shark" onclick="joinTeam('shark',this)">
+      <div class="team-emoji">🦈</div>
+      <div class="team-name" style="color:#00e5ff;" id="tn-shark">Shark</div>
+      <div class="team-score" id="ts-shark">Score: 0</div>
+    </div>
+  </div>
+  <div style="padding:0 20px; width:100%; margin-top:20px;" id="team-status-wrap">
+    <div class="card card-gold" style="text-align:center;" id="team-status">
+      <div style="font-size:14px; color:var(--text-secondary);" id="tl-current">Your current team:</div>
+      <div style="font-size:22px; font-weight:800; color:var(--gold); margin-top:6px;" id="current-team-display">None</div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================
+     SCREEN: PROFILE & SKINS
+======================================= -->
+<div class="screen hidden game-screens-wrapper" id="screen-profile">
+  <div class="page-header">
+    <span class="page-back" onclick="showScreen('screen-home')">‹</span>
+    <span class="page-title" id="prof-title">👤 Profile & Skins</span>
+  </div>
+  <div style="width:100%; padding:0 20px; text-align:center;">
+    <div class="profile-avatar" id="profile-avatar">🏃</div>
+    <div style="font-size:20px; font-weight:800;" id="profile-name-disp">Player</div>
+    <div style="font-size:13px; color:var(--text-secondary); margin-top:4px;" id="profile-stats-disp">Best: 0 pts • Games: 0</div>
+    <div style="font-size:12px; color:var(--cyan); margin-top:4px;" id="profile-badge">🏅 Newcomer</div>
+  </div>
+  
+  <div style="width:100%; padding:20px;">
+    <div style="font-size:14px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:2px; margin-bottom:12px;" id="skin-title">U宝 Skins</div>
+    <div class="skins-grid" id="skins-grid"></div>
+  </div>
+  
+  <div style="width:100%; padding:0 20px 20px;">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:13px; color:var(--text-secondary); margin-bottom:8px;" id="ref-prog-label">Referral Progress</div>
+      <div style="font-size:28px; font-weight:800; color:var(--cyan);" id="ref-count-disp">0</div>
+      <div style="font-size:12px; color:var(--text-secondary);" id="ref-prog-sub">friends invited</div>
+      <div style="width:100%; height:8px; background:var(--bg-card2); border-radius:4px; overflow:hidden; margin-top:10px;">
+        <div style="height:100%; background:linear-gradient(90deg,var(--cyan),var(--gold)); border-radius:4px;" id="ref-prog-bar"></div>
+      </div>
+      <div style="font-size:11px; color:var(--text-secondary); margin-top:6px;" id="ref-next-reward">Invite 3 friends → Golden Skin!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================
+     SCREEN: ADMIN
+======================================= -->
+<div class="screen hidden" id="screen-admin" style="padding-bottom:30px;">
+  <div style="width:100%; padding:20px 20px 10px; display:flex; align-items:center; gap:12px;">
+    <span style="font-size:24px; cursor:pointer; color:var(--text-secondary);" onclick="showScreen('screen-login')">‹</span>
+    <span style="font-size:18px; font-weight:800; color:var(--gold);">🔐 Admin Dashboard</span>
+  </div>
+  
+  <div id="admin-login-wrap" style="width:100%; padding:20px;">
+    <div class="input-group">
+      <label>Admin Password</label>
+      <input type="password" id="admin-pwd" placeholder="Enter admin password">
+    </div>
+    <button class="btn btn-outline" onclick="checkAdminPwd()">Unlock Dashboard</button>
+  </div>
+  
+  <div id="admin-dashboard" style="display:none; width:100%; padding:0 20px;">
+    <div class="admin-grid">
+      <div class="admin-stat"><div class="admin-stat-val" id="adm-registrations">0</div><div class="admin-stat-lbl">Registrations</div></div>
+      <div class="admin-stat"><div class="admin-stat-val" id="adm-games">0</div><div class="admin-stat-lbl">Games Played</div></div>
+      <div class="admin-stat"><div class="admin-stat-val" id="adm-cashout-rate">0%</div><div class="admin-stat-lbl">Cash Out Rate</div></div>
+      <div class="admin-stat"><div class="admin-stat-val" id="adm-avg-step">0</div><div class="admin-stat-lbl">Avg Step</div></div>
+      <div class="admin-stat"><div class="admin-stat-val" id="adm-shares">0</div><div class="admin-stat-lbl">Shares</div></div>
+      <div class="admin-stat"><div class="admin-stat-val" id="adm-referrals">0</div><div class="admin-stat-lbl">Referrals</div></div>
+    </div>
+    
+    <div style="font-size:14px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:2px; margin:16px 0 10px;">Player Database</div>
+    <div class="admin-table">
+      <div class="admin-table-header"><span>Name / Phone</span><span>State</span><span>Best Score</span></div>
+      <div id="admin-player-list"></div>
+    </div>
+    
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px;">
+      <button class="btn btn-outline" onclick="exportCSV()">📊 Export CSV</button>
+      <button class="btn btn-ghost" onclick="clearAdminData()">🗑️ Clear Data</button>
+    </div>
+    
+    <div style="font-size:14px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:2px; margin-bottom:10px;">Top States</div>
+    <div id="admin-states" class="admin-table">
+      <div class="admin-table-header"><span>State</span><span>Players</span><span>Avg Score</span></div>
+      <div id="admin-state-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav" id="bottom-nav" style="display:none;">
+  <button class="nav-btn active" id="nav-home" onclick="navTo('home')">
+    <span class="nav-icon">🏠</span>
+    <span class="nav-label" id="nl-home">Home</span>
+  </button>
+  <button class="nav-btn" id="nav-play" onclick="navTo('play')">
+    <span class="nav-icon">🏃</span>
+    <span class="nav-label" id="nl-play">Play</span>
+  </button>
+  <button class="nav-btn" id="nav-lb" onclick="navTo('leaderboard')">
+    <span class="nav-icon">🏆</span>
+    <span class="nav-label" id="nl-lb">Ranks</span>
+  </button>
+  <button class="nav-btn" id="nav-profile" onclick="navTo('profile')">
+    <span class="nav-icon">👤</span>
+    <span class="nav-label" id="nl-profile">Profile</span>
+  </button>
+</div>
+
+<script>
+// ============================================================
+// DATA & STATE
+// ============================================================
+const DB_KEY = 'ubao_db';
+const PLAYER_KEY = 'ubao_player';
+const ADMIN_PWD = 'ubao2024admin';
+
+const STEP_REWARDS = [0, 100, 200, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000];
+const STEP_LABELS = ['', '100', '200', '500', '1K', '2.5K', '5K', '10K', '25K', '50K', '100K'];
+const MULTIPLIERS = [1, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 25];
+const OBSTACLES = ['🔥','⚡','💣','👮','🦇','🚧','🪤','💥','⚙️','🌀'];
+const LUCKY_REWARDS = [
+  {emoji:'⌚',name:'Rolex',pts:5000},
+  {emoji:'📱',name:'iPhone',pts:3000},
+  {emoji:'🎮',name:'PS5',pts:4000},
+  {emoji:'✈️',name:'Travel Ticket',pts:6000},
+  {emoji:'🎁',name:'Mystery Box',pts:2000},
+  {emoji:'⚽',name:'VIP Ticket',pts:3500},
+  {emoji:'🪙',name:'Gold Bar',pts:8000},
+  {emoji:'🎀',name:'Luxury Gift',pts:4500},
+];
+const SKINS = [
+  {id:'default', emoji:'🏃', name:'U宝', nameZh:'默认', unlock:0},
+  {id:'golden', emoji:'🤴', name:'Golden U宝', nameZh:'黄金U宝', unlock:3},
+  {id:'football', emoji:'⚽', name:'Football U宝', nameZh:'足球U宝', unlock:7},
+  {id:'dragon', emoji:'🐲', name:'Dragon U宝', nameZh:'龙U宝', unlock:14},
+  {id:'cyber', emoji:'🤖', name:'Cyber U宝', nameZh:'赛博U宝', unlock:25},
+  {id:'vip', emoji:'👑', name:'VIP U宝', nameZh:'VIP U宝', unlock:50},
+];
+
+let lang = 'zh';
+let currentScreen = 'screen-loading';
+let player = null;
+let db = null;
+let gameState = null;
+let decisionTimer = null;
+let obstacleTimers = [];
+let gameRunning = false;
+
+// TRANSLATIONS
+const T = {
+  zh: {
+    tagline: '"你会见好就收，还是继续冲？"',
+    loading: '加载中...',
+    welcome: '欢迎回来，',
+    jackpot_label: '今日社区大奖池',
+    jackpot_sub: '顶级玩家参与幸运抽奖！',
+    streak: '🔥 连续登录',
+    play: '立即游戏！',
+    lb: '排行榜', lb_sub: '顶级玩家',
+    team: '团队对战', team_sub: '加入团队',
+    profile: '个人中心', profile_sub: '自定义',
+    invite: '邀请好友', invite_sub: '赢取奖励',
+    ref_code: '你的推荐码',
+    ref_sub: '点击复制 • 分享赚奖励',
+    score: '分数', step: '关卡', mult: '倍率',
+    danger: '危险',
+    cashout_prompt: '现在收款',
+    cashout: '收款！',
+    cont: '继续冲！',
+    result_cash: '🏆 成功收款！',
+    result_fail: '💥 太贪心了！',
+    nat_rank: '全国排名',
+    state_rank: '州排名',
+    beat: '你击败了',
+    beat_players: '的所有玩家',
+    share_title: '分享你的成绩',
+    play_again: '再玩一次！',
+    go_home: '回主页',
+    tb_title: '⚔️ 团队对战',
+    tb_sub: '加入团队，为团队贡献分数参与争霸！',
+    team_current: '你当前的团队：',
+    lb_title: '🏆 排行榜',
+    lb_nat: '全国', lb_state: '州排名', lb_team: '团队',
+    prof_title: '👤 个人中心',
+    skin_title: 'U宝皮肤',
+    ref_prog: '推荐进度',
+    ref_friends: '位好友已邀请',
+    nav_home: '主页', nav_play: '游戏',
+    nav_lb: '排名', nav_profile: '个人',
+    lbl_name: '姓名', lbl_phone: '手机号',
+    lbl_state: '州属', lbl_company: '公司（选填）',
+    btn_start: '🚀 开始游戏',
+    lucky_title: '幸运奖励！',
+    lucky_sub_prefix: '额外',
+    lucky_sub_suffix: '分！',
+    toast_cashout: '🏆 成功收款！',
+    toast_fail: '💥 太贪心了！',
+    toast_shield: '🛡️ 护盾激活！',
+    toast_ref_copy: '✅ 推荐码已复制！',
+    toast_team: '已加入团队',
+    toast_skin: '皮肤已装备！',
+    next_reward: '邀请3位好友 → 解锁黄金皮肤！',
+    countdown_text: '准备好了吗！',
+  },
+  en: {
+    tagline: '"Cash Out Now or Risk It All?"',
+    loading: 'Loading...',
+    welcome: 'Welcome back,',
+    jackpot_label: "Today's Community Jackpot",
+    jackpot_sub: 'Top players enter lucky draw!',
+    streak: '🔥 Daily Streak',
+    play: 'Play Now!',
+    lb: 'Leaderboard', lb_sub: 'Top players',
+    team: 'Team Battle', team_sub: 'Join a team',
+    profile: 'Profile', profile_sub: 'Customize',
+    invite: 'Invite Friends', invite_sub: 'Win rewards',
+    ref_code: 'Your Referral Code',
+    ref_sub: 'Tap to copy • Share & earn',
+    score: 'SCORE', step: 'STEP', mult: 'MULT',
+    danger: 'DANGER',
+    cashout_prompt: 'Cash out now for',
+    cashout: 'Cash Out!',
+    cont: 'Continue!',
+    result_cash: '🏆 YOU CASHED OUT!',
+    result_fail: '💥 TOO GREEDY!',
+    nat_rank: 'National Rank',
+    state_rank: 'State Rank',
+    beat: 'You beat',
+    beat_players: 'of all players',
+    share_title: 'Share your result',
+    play_again: 'Play Again!',
+    go_home: 'Home',
+    tb_title: '⚔️ Team Battle',
+    tb_sub: 'Join a team and compete! Your scores count toward the team total.',
+    team_current: 'Your current team:',
+    lb_title: '🏆 Leaderboard',
+    lb_nat: 'National', lb_state: 'By State', lb_team: 'Teams',
+    prof_title: '👤 Profile & Skins',
+    skin_title: 'U宝 Skins',
+    ref_prog: 'Referral Progress',
+    ref_friends: 'friends invited',
+    nav_home: 'Home', nav_play: 'Play',
+    nav_lb: 'Ranks', nav_profile: 'Profile',
+    lbl_name: 'Name', lbl_phone: 'Phone',
+    lbl_state: 'State', lbl_company: 'Company (Optional)',
+    btn_start: '🚀 Start Game',
+    lucky_title: 'Lucky Reward!',
+    lucky_sub_prefix: '+',
+    lucky_sub_suffix: ' bonus points!',
+    toast_cashout: '🏆 Cashed out successfully!',
+    toast_fail: '💥 Too greedy! Game over!',
+    toast_shield: '🛡️ Shield activated!',
+    toast_ref_copy: '✅ Referral code copied!',
+    toast_team: 'Joined team',
+    toast_skin: 'Skin equipped!',
+    next_reward: 'Invite 3 friends → Golden Skin!',
+    countdown_text: 'GET READY!',
+  }
+};
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('DOMContentLoaded', () => {
+  loadDB();
+  initParticles();
+  detectLang();
+  simulateLoading();
+});
+
+function detectLang() {
+  const bl = navigator.language || 'zh';
+  lang = bl.startsWith('zh') ? 'zh' : 'en';
+  updateLangUI();
+}
+
+function simulateLoading() {
+  const bar = document.getElementById('loadingBar');
+  const txt = document.getElementById('loadingText');
+  let pct = 0;
+  const msgs = ['Loading assets...','Initializing game...','Almost ready!'];
+  let mi = 0;
+  const iv = setInterval(() => {
+    pct += Math.random() * 12 + 4;
+    if(pct > 100) pct = 100;
+    bar.style.width = pct + '%';
+    if(pct > 33 && mi === 0){ txt.textContent = msgs[1]; mi=1; }
+    if(pct > 70 && mi === 1){ txt.textContent = msgs[2]; mi=2; }
+    if(pct >= 100){
+      clearInterval(iv);
+      setTimeout(() => {
+        const saved = localStorage.getItem(PLAYER_KEY);
+        if(saved){ player = JSON.parse(saved); initApp(); }
+        else { showScreen('screen-login'); }
+      }, 400);
+    }
+  }, 80);
+}
+
+function loadDB() {
+  try { db = JSON.parse(localStorage.getItem(DB_KEY)) || {players:[],analytics:{games:0,cashouts:0,shares:0,referrals:0}}; }
+  catch(e) { db = {players:[],analytics:{games:0,cashouts:0,shares:0,referrals:0}}; }
+}
+
+function saveDB() {
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+}
+
+function initApp() {
+  applyTranslations();
+  document.getElementById('bottom-nav').style.display = 'flex';
+  updateHomeScreen();
+  buildSkinsGrid();
+  populateLeaderboard('national');
+  updateTeamScores();
+  showScreen('screen-home');
+  checkStreak();
+}
+
+// ============================================================
+// LANGUAGE
+// ============================================================
+function setLang(l) {
+  lang = l;
+  document.getElementById('lbtn-zh').classList.toggle('active', l==='zh');
+  document.getElementById('lbtn-en').classList.toggle('active', l==='en');
+  document.documentElement.lang = l;
+  applyTranslations();
+  updateLangUI();
+}
+
+function updateLangUI() {
+  document.getElementById('lbtn-zh').classList.toggle('active', lang==='zh');
+  document.getElementById('lbtn-en').classList.toggle('active', lang==='en');
+}
+
+function t(key) { return (T[lang]||T.en)[key] || key; }
+
+function applyTranslations() {
+  const el = (id,key,prop='textContent') => {
+    const e = document.getElementById(id);
+    if(e) e[prop] = t(key);
+  };
+  el('tagline','tagline');
+  el('hw-welcome','welcome');
+  el('jl-label','jackpot_label');
+  el('jl-sub','jackpot_sub');
+  el('sl-streak','streak');
+  el('btn-play-text','play');
+  el('hc-lb','lb'); el('hc-lb-sub','lb_sub');
+  el('hc-team','team'); el('hc-team-sub','team_sub');
+  el('hc-profile','profile'); el('hc-profile-sub','profile_sub');
+  el('hc-ref','invite'); el('hc-ref-sub','invite_sub');
+  el('ref-code-label','ref_code'); el('ref-sub-text','ref_sub');
+  el('gl-score','score'); el('gl-step','step'); el('gl-mult','mult');
+  el('gl-danger','danger');
+  el('gl-cashout-prompt','cashout_prompt');
+  el('gl-cashout','cashout'); el('gl-continue','cont');
+  el('sl-nat','nat_rank'); el('sl-state','state_rank');
+  el('bl-beat','beat'); el('bl-players','beat_players');
+  el('sc-title','share_title');
+  el('gl-play-again','play_again'); el('gl-go-home','go_home');
+  el('tb-title','tb_title'); el('tb-sub','tb_sub');
+  el('tl-current','team_current');
+  el('lb-page-title','lb_title');
+  el('lbt-nat','lb_nat'); el('lbt-state','lb_state'); el('lbt-team','lb_team');
+  el('prof-title','prof_title');
+  el('skin-title','skin_title');
+  el('ref-prog-label','ref_prog'); el('ref-prog-sub','ref_friends');
+  el('nl-home','nav_home'); el('nl-play','nav_play');
+  el('nl-lb','nav_lb'); el('nl-profile','nav_profile');
+  el('lbl-name','lbl_name'); el('lbl-phone','lbl_phone');
+  el('lbl-state','lbl_state'); el('lbl-company','lbl_company');
+  el('luckyTitle','lucky_title');
+  el('countdownText','countdown_text');
+  buildStreakBar();
+  buildSkinsGrid();
+}
+
+// ============================================================
+// SCREEN NAVIGATION
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.toggle('hidden', s.id !== id);
+  });
+  currentScreen = id;
+  const nav = document.getElementById('bottom-nav');
+  const noNav = ['screen-loading','screen-login','screen-game','screen-result','screen-admin'];
+  nav.style.display = noNav.includes(id) ? 'none' : 'flex';
+  updateNavActive(id);
+}
+
+function updateNavActive(id) {
+  const map = {'screen-home':'nav-home','screen-leaderboard':'nav-lb','screen-profile':'nav-profile'};
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if(map[id]) document.getElementById(map[id])?.classList.add('active');
+}
+
+function navTo(target) {
+  const map = {'home':'screen-home','play':'play','leaderboard':'screen-leaderboard','profile':'screen-profile'};
+  if(target === 'play') { startGameFlow(); return; }
+  showScreen(map[target]);
+}
+
+// ============================================================
+// LOGIN
+// ============================================================
+function doLogin() {
+  const name = document.getElementById('inp-name').value.trim();
+  const phone = document.getElementById('inp-phone').value.trim();
+  const state = document.getElementById('inp-state').value;
+  const company = document.getElementById('inp-company').value.trim();
+  const refCode = document.getElementById('inp-ref').value.trim();
+  
+  if(!name) { showToast(lang==='zh'?'请输入姓名':'Please enter your name','danger'); return; }
+  if(!phone) { showToast(lang==='zh'?'请输入手机号':'Please enter your phone','danger'); return; }
+  if(!state) { showToast(lang==='zh'?'请选择州属':'Please select your state','danger'); return; }
+  
+  const refCode_gen = name.replace(/\s/g,'').toUpperCase().slice(0,4) + Math.floor(Math.random()*900+100);
+  player = {
+    name, phone, state, company,
+    refCode: refCode_gen,
+    referredBy: refCode,
+    score: 0, bestScore: 0,
+    gamesPlayed: 0, cashouts: 0, fails: 0,
+    totalSteps: 0,
+    streak: 0, lastPlay: null,
+    team: null,
+    activeSkin: 'default',
+    unlockedSkins: ['default'],
+    inviteCount: 0,
+    badges: [],
+    joinDate: new Date().toISOString(),
+  };
+  
+  // Handle referral
+  if(refCode) {
+    const referrer = db.players.find(p => p.refCode === refCode);
+    if(referrer) {
+      referrer.inviteCount = (referrer.inviteCount||0) + 1;
+      db.analytics.referrals++;
+      checkSkinUnlocks(referrer);
+    }
+  }
+  
+  db.players.push({...player});
+  saveDB();
+  localStorage.setItem(PLAYER_KEY, JSON.stringify(player));
+  
+  initApp();
+}
+
+// ============================================================
+// HOME SCREEN
+// ============================================================
+function updateHomeScreen() {
+  if(!player) return;
+  document.getElementById('hw-name').textContent = player.name;
+  document.getElementById('ref-code-display').textContent = player.refCode;
+  const rc = (player.inviteCount||0);
+  document.getElementById('ref-count-disp').textContent = rc;
+  document.getElementById('ref-prog-bar').style.width = Math.min(rc/10*100,100)+'%';
+  document.getElementById('ref-next-reward').textContent = t('next_reward');
+  const profileName = document.getElementById('profile-name-disp');
+  if(profileName) profileName.textContent = player.name;
+  const ps = document.getElementById('profile-stats-disp');
+  if(ps) ps.textContent = (lang==='zh'?'最高：':'Best: ')+(player.bestScore||0)+' pts • '+(lang==='zh'?'游戏：':'Games: ')+(player.gamesPlayed||0);
+  const pa = document.getElementById('profile-avatar');
+  if(pa) {
+    const skin = SKINS.find(s=>s.id===player.activeSkin)||SKINS[0];
+    pa.textContent = skin.emoji;
+  }
+  jackpotTicker();
+}
+
+function jackpotTicker() {
+  const base = 8888 + db.players.length * 12 + (db.analytics.games||0) * 3;
+  document.getElementById('jackpot-amount').textContent = 'RM ' + base.toLocaleString();
+}
+
+function checkStreak() {
+  if(!player) return;
+  const today = new Date().toDateString();
+  if(player.lastPlay === today) return;
+  const yesterday = new Date(Date.now()-86400000).toDateString();
+  if(player.lastPlay === yesterday) { player.streak = (player.streak||0)+1; }
+  else { player.streak = 1; }
+  player.lastPlay = today;
+  savePlayer();
+  buildStreakBar();
+}
+
+function buildStreakBar() {
+  const days = document.getElementById('streak-days');
+  if(!days) return;
+  const milestones = [1,3,7,14,30];
+  const streak = player ? (player.streak||0) : 0;
+  days.innerHTML = milestones.map(d => `
+    <div class="streak-day ${streak>=d?'active':''}">
+      <div class="sd-icon">${streak>=d?'🔥':'⬜'}</div>
+      <div class="sd-label">D${d}</div>
+    </div>`).join('');
+}
+
+function copyRefCode() {
+  if(!player) return;
+  navigator.clipboard?.writeText(player.refCode).catch(()=>{});
+  showToast(t('toast_ref_copy'),'gold');
+}
+
+// ============================================================
+// GAME FLOW
+// ============================================================
+function startGameFlow() {
+  if(!player) return;
+  showCountdown(() => {
+    initGame();
+    showScreen('screen-game');
+  });
+}
+
+function showCountdown(cb) {
+  const overlay = document.getElementById('countdownOverlay');
+  const num = document.getElementById('countdownNum');
+  overlay.classList.remove('hidden');
+  let c = 3;
+  num.textContent = c;
+  const iv = setInterval(() => {
+    c--;
+    if(c > 0){ num.textContent = c; }
+    else if(c === 0){ num.textContent = lang==='zh'?'冲！':'GO!'; }
+    else{
+      clearInterval(iv);
+      overlay.classList.add('hidden');
+      cb();
+    }
+  }, 800);
+}
+
+function initGame() {
+  const skin = SKINS.find(s=>s.id===player.activeSkin)||SKINS[0];
+  gameState = {
+    step: 0,
+    score: 0,
+    multiplier: 1,
+    dangerLevel: 10,
+    hasShield: false,
+    hasSlowMo: false,
+    hasDouble: false,
+    extraChances: 1,
+    usedShield: false,
+    waitingDecision: false,
+    running: false,
+    skin: skin.emoji,
+  };
+  
+  // Random powerup drops
+  if(Math.random() < 0.3) gameState.hasShield = true;
+  if(Math.random() < 0.25) gameState.hasSlowMo = true;
+  if(Math.random() < 0.2) gameState.hasDouble = true;
+  
+  document.getElementById('ubao-char').textContent = gameState.skin;
+  document.getElementById('ubao-char').className = 'ubao';
+  updateGameUI();
+  buildTrackSteps();
+  clearObstacles();
+  gameRunning = true;
+  
+  // Start moving after brief pause
+  setTimeout(() => {
+    gameState.running = true;
+    document.getElementById('ubao-char').classList.add('running');
+    setTimeout(() => moveToNextStep(), 600);
+  }, 500);
+}
+
+function buildTrackSteps() {
+  const container = document.getElementById('track-steps');
+  container.innerHTML = '';
+  for(let i=1;i<=10;i++){
+    const div = document.createElement('div');
+    div.className = 'track-step';
+    div.id = `ts-${i}`;
+    div.textContent = STEP_LABELS[i];
+    container.appendChild(div);
+  }
+}
+
+function updateGameUI() {
+  if(!gameState) return;
+  const pts = getCurrentPts();
+  document.getElementById('score-display').textContent = pts.toLocaleString();
+  document.getElementById('step-display').textContent = gameState.step + '/10';
+  document.getElementById('mult-display').textContent = 'x' + MULTIPLIERS[gameState.step];
+  document.getElementById('track-fill').style.width = (gameState.step/10*100)+'%';
+  document.getElementById('danger-fill').style.width = gameState.dangerLevel+'%';
+  document.getElementById('cashout-amount').textContent = pts.toLocaleString();
+  
+  // Update track step colors
+  for(let i=1;i<=10;i++){
+    const el = document.getElementById('ts-'+i);
+    if(!el) continue;
+    if(i < gameState.step) el.className='track-step done';
+    else if(i === gameState.step) el.className='track-step current';
+    else el.className='track-step';
+  }
+  
+  // Powerup status
+  document.getElementById('pu-shield').className = 'pu-item'+(gameState.hasShield?' active':'');
+  document.getElementById('pu-slow').className = 'pu-item'+(gameState.hasSlowMo?' active':'');
+  document.getElementById('pu-double').className = 'pu-item'+(gameState.hasDouble?' active':'');
+  document.getElementById('pu-chances-val').textContent = gameState.extraChances;
+}
+
+function getCurrentPts() {
+  if(!gameState) return 0;
+  let pts = STEP_REWARDS[gameState.step] || 0;
+  if(gameState.hasDouble) pts *= 2;
+  return pts;
+}
+
+function moveToNextStep() {
+  if(!gameState || !gameRunning) return;
+  gameState.waitingDecision = false;
+  spawnObstacles();
+  
+  // Random lucky reward
+  if(gameState.step > 0 && Math.random() < 0.15) {
+    const reward = LUCKY_REWARDS[Math.floor(Math.random()*LUCKY_REWARDS.length)];
+    showLuckyReward(reward);
+  }
+  
+  // Show decision panel after brief run
+  setTimeout(() => {
+    if(!gameRunning) return;
+    gameState.waitingDecision = true;
+    document.getElementById('ubao-char').classList.remove('running');
+    document.getElementById('ubao-char').classList.add('winning');
+    showDecisionTimer();
+  }, 800);
+}
+
+function spawnObstacles() {
+  clearObstacles();
+  if(gameState.step === 0) return;
+  const arena = document.getElementById('game-arena');
+  const count = Math.min(Math.floor(gameState.step / 2) + 1, 4);
+  const isFast = gameState.step >= 7;
+  const isSlow = gameState.hasSlowMo;
+  
+  for(let i=0;i<count;i++){
+    setTimeout(() => {
+      if(!gameRunning) return;
+      const ob = document.createElement('div');
+      ob.className = 'obstacle' + (isFast&&!isSlow?' fast':'') + (isSlow?' slow':'');
+      ob.textContent = OBSTACLES[Math.floor(Math.random()*OBSTACLES.length)];
+      ob.style.bottom = (60 + Math.random()*80) + 'px';
+      arena.appendChild(ob);
+      const t = parseFloat(getComputedStyle(ob).animationDuration)*1000;
+      setTimeout(()=>ob.remove(), t+200);
+    }, i*400);
+  }
+}
+
+function clearObstacles() {
+  document.querySelectorAll('.obstacle').forEach(o=>o.remove());
+  obstacleTimers.forEach(t=>clearTimeout(t));
+  obstacleTimers = [];
+}
+
+function showDecisionTimer() {
+  const bar = document.getElementById('timer-bar');
+  let pct = 100;
+  bar.style.width = '100%';
+  bar.style.transition = 'none';
+  clearInterval(decisionTimer);
+  
+  // Auto-continue prevention: just shows urgency
+  const duration = gameState.step <= 3 ? 8000 : gameState.step <= 6 ? 6000 : 4000;
+  const step = 100 / (duration / 100);
+  
+  setTimeout(() => {
+    bar.style.transition = 'width 0.1s linear';
+    decisionTimer = setInterval(() => {
+      pct -= step;
+      if(pct <= 0) {
+        pct = 0;
+        clearInterval(decisionTimer);
+        // Auto-cashout on timeout to prevent frustration
+        if(gameState.waitingDecision) doCashOut();
+      }
+      bar.style.width = pct + '%';
+    }, 100);
+  }, 50);
+}
+
+function doCashOut() {
+  if(!gameState || !gameState.waitingDecision) return;
+  clearInterval(decisionTimer);
+  gameState.waitingDecision = false;
+  gameRunning = false;
+  clearObstacles();
+  
+  const pts = getCurrentPts();
+  gameState.score = pts;
+  
+  document.getElementById('ubao-char').className = 'ubao winning';
+  showToast(t('toast_cashout'),'gold');
+  spawnFxText('+'+pts.toLocaleString()+'!', '#ffd700');
+  
+  db.analytics.games++;
+  db.analytics.cashouts++;
+  if(player) {
+    player.gamesPlayed = (player.gamesPlayed||0)+1;
+    player.cashouts = (player.cashouts||0)+1;
+    player.totalSteps = (player.totalSteps||0) + gameState.step;
+    if(pts > (player.bestScore||0)) player.bestScore = pts;
+    updatePlayerInDB();
+    savePlayer();
+    if(player.team) {
+      addTeamScore(player.team, pts);
+    }
+  }
+  saveDB();
+  
+  setTimeout(() => showResultScreen(pts, gameState.step, true), 1200);
+}
+
+function doContinue() {
+  if(!gameState || !gameState.waitingDecision) return;
+  if(gameState.step >= 10) { doCashOut(); return; }
+  clearInterval(decisionTimer);
+  gameState.waitingDecision = false;
+  
+  gameState.step++;
+  gameState.dangerLevel = Math.min(10 + gameState.step * 9, 95);
+  
+  // Calculate fail chance
+  const failChance = 0.05 + gameState.step * 0.07 + (gameState.step >= 8 ? 0.1 : 0);
+  const failed = Math.random() < failChance && !gameState.hasShield;
+  
+  if(failed) {
+    if(gameState.extraChances > 1) {
+      gameState.extraChances--;
+      gameState.hasShield = false;
+      showToast('💫 Second Chance!','success');
+      document.getElementById('ubao-char').className = 'ubao running';
+      updateGameUI();
+      moveToNextStep();
+    } else {
+      handleFail();
+    }
+  } else {
+    if(gameState.hasShield) {
+      // Shield may have saved us, small chance
+      if(Math.random() < 0.3) {
+        gameState.hasShield = false;
+        showToast(t('toast_shield'),'success');
+      }
+    }
+    document.getElementById('ubao-char').className = 'ubao running';
+    updateGameUI();
+    spawnFxText('+'+(STEP_REWARDS[gameState.step]-STEP_REWARDS[gameState.step-1]).toLocaleString(), '#00e5ff');
+    setTimeout(() => moveToNextStep(), 400);
+  }
+}
+
+function handleFail() {
+  if(!gameState) return;
+  gameRunning = false;
+  clearObstacles();
+  clearInterval(decisionTimer);
+  gameState.waitingDecision = false;
+  
+  document.getElementById('ubao-char').className = 'ubao dying';
+  showToast(t('toast_fail'),'danger');
+  
+  // Screen shake
+  const arena = document.getElementById('game-arena');
+  arena.style.animation = 'none';
+  arena.style.transform = 'translateX(-10px)';
+  setTimeout(()=>arena.style.transform='translateX(10px)',100);
+  setTimeout(()=>arena.style.transform='', 200);
+  
+  db.analytics.games++;
+  if(player) {
+    player.gamesPlayed = (player.gamesPlayed||0)+1;
+    player.fails = (player.fails||0)+1;
+    player.totalSteps = (player.totalSteps||0) + gameState.step;
+    updatePlayerInDB();
+    savePlayer();
+  }
+  saveDB();
+  
+  setTimeout(() => showResultScreen(0, gameState.step-1, false), 1200);
+}
+
+function spawnFxText(text, color) {
+  const arena = document.getElementById('game-arena');
+  const el = document.createElement('div');
+  el.className = 'fx-text';
+  el.textContent = text;
+  el.style.color = color;
+  el.style.left = (30 + Math.random()*40)+'%';
+  el.style.top = (20 + Math.random()*30)+'%';
+  arena.appendChild(el);
+  setTimeout(()=>el.remove(),1000);
+}
+
+function showLuckyReward(reward) {
+  const popup = document.getElementById('luckyPopup');
+  document.getElementById('luckyEmoji').textContent = reward.emoji;
+  document.getElementById('luckyTitle').textContent = lang==='zh'?'幸运奖励！':t('lucky_title');
+  const bonusPts = reward.pts * MULTIPLIERS[gameState.step];
+  document.getElementById('luckySub').textContent = (lang==='zh'?'额外':'+')+Math.round(bonusPts).toLocaleString()+(lang==='zh'?'分！':' bonus points!');
+  popup.classList.add('show');
+  setTimeout(()=>popup.classList.remove('show'), 2000);
+}
+
+// ============================================================
+// RESULT SCREEN
+// ============================================================
+function showResultScreen(pts, step, cashedOut) {
+  const emoji = document.getElementById('result-emoji');
+  const title = document.getElementById('result-title');
+  const score = document.getElementById('result-score');
+  const stepEl = document.getElementById('result-step');
+  
+  if(cashedOut) {
+    emoji.textContent = '🏆';
+    title.textContent = lang==='zh'?'成功收款！':t('result_cash').replace('🏆 ','');
+    title.style.color = 'var(--gold)';
+  } else {
+    emoji.textContent = '💥';
+    title.textContent = lang==='zh'?'太贪心了！':t('result_fail').replace('💥 ','');
+    title.style.color = 'var(--danger)';
+  }
+  
+  score.textContent = pts.toLocaleString();
+  stepEl.innerHTML = (lang==='zh'?'到达第 ':'Reached Step ') + '<span>'+step+'</span>';
+  
+  // Simulate rankings
+  const allScores = db.players.map(p=>p.bestScore||0).sort((a,b)=>b-a);
+  const rank = allScores.filter(s=>s>pts).length + 1;
+  const beatPct = Math.round((1 - rank/Math.max(allScores.length,1))*100);
+  
+  document.getElementById('stat-rank-nat').textContent = '#'+rank;
+  document.getElementById('stat-rank-state').textContent = '#'+(Math.max(1,rank - Math.floor(Math.random()*3)));
+  document.getElementById('beat-fill').style.width = beatPct+'%';
+  document.getElementById('beat-pct').textContent = beatPct+'%';
+  
+  // Share message
+  let shareMsg;
+  if(cashedOut) {
+    shareMsg = lang==='zh'
+      ? `🏆 我成功带走${pts.toLocaleString()}分！\n🔥 全国排名 #${rank}！\n你敢挑战我吗？`
+      : `🏆 I cashed out with ${pts.toLocaleString()} points!\n🔥 National Rank #${rank}!\nCan you beat me?`;
+  } else {
+    shareMsg = lang==='zh'
+      ? `😭 我太贪心了！差一步就能拿到更多分！\n🤣 你来挑战一下？`
+      : `😭 I got too greedy!\n🤣 I was ONE STEP from more points!\nCan you do better?`;
+  }
+  document.getElementById('share-message').textContent = shareMsg;
+  
+  showScreen('screen-result');
+}
+
+function shareResult(platform) {
+  const msg = document.getElementById('share-message').textContent;
+  const url = encodeURIComponent(window.location.href);
+  const text = encodeURIComponent(msg + '\n\n🎮 Play here: ');
+  const links = {
+    whatsapp: `https://wa.me/?text=${text}${url}`,
+    telegram: `https://t.me/share/url?url=${url}&text=${text}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${url}`,
+    instagram: null,
+    tiktok: null,
+    copy: null
+  };
+  
+  db.analytics.shares = (db.analytics.shares||0)+1;
+  saveDB();
+  
+  if(platform==='copy') {
+    navigator.clipboard?.writeText(msg + '\n\n🎮 ' + window.location.href).catch(()=>{});
+    showToast(lang==='zh'?'✅ 已复制！':'✅ Copied!','gold');
+    return;
+  }
+  if(links[platform]) { window.open(links[platform],'_blank'); return; }
+  showToast(lang==='zh'?'正在打开...':'Opening...','success');
+}
+
+// ============================================================
+// LEADERBOARD
+// ============================================================
+let currentLbTab = 'national';
+
+function switchLbTab(tab, el) {
+  document.querySelectorAll('.lb-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  currentLbTab = tab;
+  populateLeaderboard(tab);
+}
+
+function populateLeaderboard(tab) {
+  const list = document.getElementById('lb-list');
+  list.innerHTML = '';
+  
+  let entries = [];
+  
+  if(tab==='national') {
+    // Mix real players with simulated
+    const simPlayers = generateSimPlayers();
+    const allP = [...db.players, ...simPlayers].sort((a,b)=>(b.bestScore||0)-(a.bestScore||0)).slice(0,20);
+    entries = allP;
+  } else if(tab==='state') {
+    const stateMap = {};
+    db.players.forEach(p=>{
+      if(!stateMap[p.state]) stateMap[p.state]={state:p.state,count:0,totalScore:0,best:0};
+      stateMap[p.state].count++;
+      stateMap[p.state].totalScore+=(p.bestScore||0);
+      stateMap[p.state].best=Math.max(stateMap[p.state].best,p.bestScore||0);
+    });
+    const simStates = [{state:'Selangor',count:241,totalScore:2400000,best:95000},{state:'Kuala Lumpur',count:318,totalScore:3100000,best:100000},{state:'Johor',count:187,totalScore:1800000,best:80000},{state:'Penang',count:156,totalScore:1500000,best:75000},{state:'Sabah',count:98,totalScore:900000,best:60000}];
+    simStates.forEach(s=>{
+      if(!stateMap[s.state]) stateMap[s.state]=s;
+      else { stateMap[s.state].count+=s.count; stateMap[s.state].totalScore+=s.totalScore; stateMap[s.state].best=Math.max(stateMap[s.state].best,s.best); }
+    });
+    entries = Object.values(stateMap).sort((a,b)=>b.best-a.best).slice(0,10);
+  } else if(tab==='team') {
+    const scores = getTeamScores();
+    entries = Object.entries(scores).map(([k,v])=>({team:k,score:v})).sort((a,b)=>b.score-a.score);
+  }
+  
+  entries.forEach((e, i) => {
+    const div = document.createElement('div');
+    div.className = 'lb-item' + (i===0?' top1':i===1?' top2':i===2?' top3':'');
+    const rankEmoji = i===0?'🥇':i===1?'🥈':i===2?'🥉':null;
+    const isYou = player && (e.phone === player.phone || e.name === player.name);
+    
+    if(tab==='team') {
+      const teamEmojis = {dragon:'🐉',tiger:'🐯',phoenix:'🦅',shark:'🦈'};
+      div.innerHTML = `
+        <div class="lb-rank r${i+1}">${rankEmoji||'#'+(i+1)}</div>
+        <div style="flex:1"><div class="lb-name">${teamEmojis[e.team]||''} ${e.team.charAt(0).toUpperCase()+e.team.slice(1)}</div></div>
+        <div class="lb-score">${(e.score||0).toLocaleString()}</div>`;
+    } else if(tab==='state') {
+      div.innerHTML = `
+        <div class="lb-rank r${i+1}">${rankEmoji||'#'+(i+1)}</div>
+        <div style="flex:1"><div class="lb-name">${e.state}</div><div class="lb-state">${e.count} players</div></div>
+        <div class="lb-score">${(e.best||0).toLocaleString()}</div>`;
+    } else {
+      div.innerHTML = `
+        <div class="lb-rank r${i+1}">${rankEmoji||'#'+(i+1)}</div>
+        <div style="flex:1">
+          <div class="lb-name">${e.name||'Player'} ${isYou?'<span class="lb-you">YOU</span>':''}</div>
+          <div class="lb-state">${e.state||''}</div>
+        </div>
+        <div class="lb-score">${(e.bestScore||0).toLocaleString()}</div>`;
+    }
+    list.appendChild(div);
+  });
+  
+  if(!entries.length) {
+    list.innerHTML = `<div style="text-align:center; color:var(--text-secondary); padding:30px; font-size:14px;">${lang==='zh'?'暂无数据':'No data yet. Be the first!'}</div>`;
+  }
+}
+
+function generateSimPlayers() {
+  const names = ['Wei Jian','Amirah','Darshan','Siti Nur','Tan Ah Kow','Rajesh','Mei Ling','Hafiz','Priya','Ahmad Farid','Liu Yang','Nurul','Vicky','Zhen Wei','Farah','Muthu','Sarah','Azlan','Jessica','Kumar'];
+  const states = ['KL','Selangor','Johor','Penang','Sabah','Sarawak','Perak'];
+  const scores = [100000,85000,75000,60000,50000,45000,40000,35000,30000,28000,25000,22000,20000,18000,15000,12000,10000,8000,5000,3000];
+  return names.map((n,i)=>({name:n,state:states[i%states.length],bestScore:scores[i]||1000,phone:'sim'+i}));
+}
+
+// ============================================================
+// TEAM BATTLE
+// ============================================================
+function getTeamScores() {
+  const scores = {dragon:0,tiger:0,phoenix:0,shark:0};
+  // Add sim data
+  scores.dragon = 248900; scores.tiger = 312400; scores.phoenix = 287600; scores.shark = 193200;
+  // Add real data
+  db.players.forEach(p=>{
+    if(p.team && scores[p.team]!==undefined) scores[p.team] += (p.bestScore||0);
+  });
+  return scores;
+}
+
+function addTeamScore(team, pts) {
+  // Already accounted via player bestScore
+}
+
+function updateTeamScores() {
+  const scores = getTeamScores();
+  document.getElementById('ts-dragon').textContent = 'Score: '+scores.dragon.toLocaleString();
+  document.getElementById('ts-tiger').textContent = 'Score: '+scores.tiger.toLocaleString();
+  document.getElementById('ts-phoenix').textContent = 'Score: '+scores.phoenix.toLocaleString();
+  document.getElementById('ts-shark').textContent = 'Score: '+scores.shark.toLocaleString();
+}
+
+function joinTeam(team, el) {
+  if(!player) return;
+  player.team = team;
+  savePlayer();
+  updatePlayerInDB();
+  
+  document.querySelectorAll('.team-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  
+  const teamNames = {dragon:lang==='zh'?'龙队':'Dragon',tiger:lang==='zh'?'虎队':'Tiger',phoenix:lang==='zh'?'凤凰队':'Phoenix',shark:lang==='zh'?'鲨鱼队':'Shark'};
+  document.getElementById('current-team-display').textContent = teamNames[team]||team;
+  showToast(t('toast_team')+' '+teamNames[team],'success');
+}
+
+// ============================================================
+// SKINS
+// ============================================================
+function buildSkinsGrid() {
+  const grid = document.getElementById('skins-grid');
+  if(!grid) return;
+  if(!player) { grid.innerHTML=''; return; }
+  grid.innerHTML = SKINS.map(s => {
+    const unlocked = (player.unlockedSkins||['default']).includes(s.id);
+    const active = player.activeSkin === s.id;
+    return `<div class="skin-item ${active?'active':''} ${unlocked?'':'locked'}" onclick="selectSkin('${s.id}')">
+      <div class="skin-emoji">${s.emoji}</div>
+      <div class="skin-name">${lang==='zh'?s.nameZh:s.name}</div>
+      ${!unlocked?`<div style="font-size:10px;color:var(--text-secondary);margin-top:2px;">${s.unlock} refs</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function selectSkin(id) {
+  if(!player) return;
+  const skin = SKINS.find(s=>s.id===id);
+  if(!skin) return;
+  const unlocked = (player.unlockedSkins||['default']).includes(id);
+  if(!unlocked) {
+    showToast(lang==='zh'?`需要 ${skin.unlock} 个推荐才能解锁！`:`Need ${skin.unlock} referrals to unlock!`,'danger');
+    return;
+  }
+  player.activeSkin = id;
+  savePlayer();
+  buildSkinsGrid();
+  document.getElementById('profile-avatar').textContent = skin.emoji;
+  showToast(t('toast_skin'),'gold');
+}
+
+function checkSkinUnlocks(p) {
+  const count = p.inviteCount||0;
+  SKINS.forEach(s=>{
+    if(count >= s.unlock && !((p.unlockedSkins||['default']).includes(s.id))) {
+      p.unlockedSkins = [...(p.unlockedSkins||['default']), s.id];
+    }
+  });
+}
+
+// ============================================================
+// REFERRAL
+// ============================================================
+function showReferral() {
+  if(!player) return;
+  showToast(lang==='zh'?`你的推荐码: ${player.refCode}`:`Your code: ${player.refCode}`,'gold');
+  navigator.clipboard?.writeText(player.refCode).catch(()=>{});
+  copyRefCode();
+}
+
+// ============================================================
+// ADMIN
+// ============================================================
+function showAdmin() {
+  document.getElementById('bottom-nav').style.display='none';
+  showScreen('screen-admin');
+}
+
+function checkAdminPwd() {
+  const pwd = document.getElementById('admin-pwd').value;
+  if(pwd === ADMIN_PWD) {
+    document.getElementById('admin-login-wrap').style.display='none';
+    document.getElementById('admin-dashboard').style.display='block';
+    populateAdminDashboard();
+  } else {
+    showToast('Wrong password','danger');
+  }
+}
+
+function populateAdminDashboard() {
+  const players = db.players;
+  const analytics = db.analytics;
+  const totalGames = analytics.games || 0;
+  const cashouts = analytics.cashouts || 0;
+  
+  document.getElementById('adm-registrations').textContent = players.length;
+  document.getElementById('adm-games').textContent = totalGames;
+  document.getElementById('adm-cashout-rate').textContent = totalGames ? Math.round(cashouts/totalGames*100)+'%' : '0%';
+  const avgStep = players.length ? Math.round(players.reduce((a,p)=>a+(p.totalSteps||0)/(p.gamesPlayed||1),0)/players.length*10)/10 : 0;
+  document.getElementById('adm-avg-step').textContent = avgStep;
+  document.getElementById('adm-shares').textContent = analytics.shares || 0;
+  document.getElementById('adm-referrals').textContent = analytics.referrals || 0;
+  
+  const pList = document.getElementById('admin-player-list');
+  pList.innerHTML = players.slice().reverse().slice(0,50).map(p=>`
+    <div class="admin-table-row">
+      <span><b>${p.name}</b><br><span style="font-size:11px;color:var(--text-secondary)">${p.phone}</span></span>
+      <span>${p.state||'-'}</span>
+      <span style="color:var(--cyan)">${(p.bestScore||0).toLocaleString()}</span>
+    </div>`).join('') || '<div style="padding:14px;color:var(--text-secondary);text-align:center;font-size:13px;">No players yet</div>';
+  
+  // State breakdown
+  const stateMap = {};
+  players.forEach(p=>{
+    if(!stateMap[p.state]) stateMap[p.state]={count:0,total:0};
+    stateMap[p.state].count++;
+    stateMap[p.state].total+=(p.bestScore||0);
+  });
+  const sList = document.getElementById('admin-state-list');
+  sList.innerHTML = Object.entries(stateMap).sort((a,b)=>b[1].count-a[1].count).map(([state,d])=>`
+    <div class="admin-table-row">
+      <span>${state||'Unknown'}</span>
+      <span>${d.count}</span>
+      <span style="color:var(--cyan)">${d.count?Math.round(d.total/d.count).toLocaleString():0}</span>
+    </div>`).join('') || '<div style="padding:14px;color:var(--text-secondary);text-align:center;font-size:13px;">No data</div>';
+}
+
+function exportCSV() {
+  const headers = 'Name,Phone,State,Company,Best Score,Games Played,Team,Referral Code,Invites,Join Date\n';
+  const rows = db.players.map(p=>[p.name,p.phone,p.state,p.company||'',p.bestScore||0,p.gamesPlayed||0,p.team||'',p.refCode||'',p.inviteCount||0,p.joinDate||''].join(',')).join('\n');
+  const blob = new Blob([headers+rows], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ubao_players_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  showToast('CSV exported!','success');
+}
+
+function clearAdminData() {
+  if(confirm('Clear ALL data? This cannot be undone.')) {
+    localStorage.removeItem(DB_KEY);
+    loadDB();
+    populateAdminDashboard();
+    showToast('Data cleared','danger');
+  }
+}
+
+// ============================================================
+// UTILITY
+// ============================================================
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type?' '+type:'');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>t.className='toast',2800);
+}
+
+function savePlayer() {
+  localStorage.setItem(PLAYER_KEY, JSON.stringify(player));
+}
+
+function updatePlayerInDB() {
+  if(!player) return;
+  const idx = db.players.findIndex(p=>p.phone===player.phone);
+  if(idx>=0) db.players[idx] = {...player};
+  else db.players.push({...player});
+  saveDB();
+}
+
+function initParticles() {
+  const container = document.getElementById('particles');
+  const colors = ['#00e5ff','#ffd700','#ff6d00','#b44aff','#ffffff'];
+  const sizes = [2,3,4,5,6];
+  for(let i=0;i<20;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = sizes[Math.floor(Math.random()*sizes.length)];
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      left:${Math.random()*100}%;
+      animation-duration:${6+Math.random()*10}s;
+      animation-delay:-${Math.random()*10}s;
+      opacity:${0.2+Math.random()*0.5};
+    `;
+    container.appendChild(p);
+  }
+}
+
+// ============================================================
+// STREAK DISPLAY
+// ============================================================
+function buildStreakDays() {
+  buildStreakBar();
+}
+</script>
+</body>
+</html>
