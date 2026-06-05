@@ -301,8 +301,9 @@
   .pu-icon { font-size:16px; }
 
   /* ===== COUNTDOWN ===== */
-  .countdown-overlay { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:300; display:flex; align-items:center; justify-content:center; flex-direction:column; }
-  .countdown-num { font-size:120px; font-weight:900; color:var(--gold); text-shadow:var(--glow-gold); animation:countAnim 1s ease-out; }
+  .countdown-overlay { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:300; display:none; align-items:center; justify-content:center; flex-direction:column; }
+  .countdown-overlay.active { display:flex; }
+  .countdown-num { font-size:120px; font-weight:900; color:var(--gold); text-shadow:var(--glow-gold); animation:countAnim 0.6s ease-out; }
   @keyframes countAnim { 0%{transform:scale(2); opacity:0} 100%{transform:scale(1); opacity:1} }
   .countdown-text { font-size:18px; color:var(--cyan); letter-spacing:4px; margin-top:16px; }
 
@@ -364,7 +365,7 @@
 </div>
 
 <!-- COUNTDOWN OVERLAY -->
-<div class="countdown-overlay hidden" id="countdownOverlay">
+<div class="countdown-overlay" id="countdownOverlay">
   <div class="countdown-num" id="countdownNum">3</div>
   <div class="countdown-text" id="countdownText">GET READY!</div>
 </div>
@@ -1216,16 +1217,30 @@ function startGameFlow() {
 function showCountdown(cb) {
   const overlay = document.getElementById('countdownOverlay');
   const num = document.getElementById('countdownNum');
-  overlay.classList.remove('hidden');
+  const txt = document.getElementById('countdownText');
+  overlay.classList.add('active');
   let c = 3;
   num.textContent = c;
+  num.style.animation = 'none';
+  void num.offsetWidth;
+  num.style.animation = '';
   const iv = setInterval(() => {
     c--;
-    if(c > 0){ num.textContent = c; }
-    else if(c === 0){ num.textContent = lang==='zh'?'冲！':'GO!'; }
-    else{
+    if(c > 0){
+      num.textContent = c;
+      num.style.animation = 'none';
+      void num.offsetWidth;
+      num.style.animation = 'countAnim 0.6s ease-out';
+    } else if(c === 0){
+      num.textContent = lang==='zh'?'冲！':'GO!';
+      num.style.color = 'var(--cyan)';
+      num.style.animation = 'none';
+      void num.offsetWidth;
+      num.style.animation = 'countAnim 0.6s ease-out';
+    } else{
       clearInterval(iv);
-      overlay.classList.add('hidden');
+      overlay.classList.remove('active');
+      num.style.color = 'var(--gold)';
       cb();
     }
   }, 800);
